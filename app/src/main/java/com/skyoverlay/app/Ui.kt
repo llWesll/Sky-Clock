@@ -15,6 +15,9 @@ import java.util.Locale
 object Options {
     fun events(p: android.content.SharedPreferences) = BuildConfig.HAS_EVENTS && p.getBoolean("showEvents", true)
     fun shards(p: android.content.SharedPreferences) = BuildConfig.HAS_SHARDS && p.getBoolean("showShards", true)
+    fun notifEvent(p: android.content.SharedPreferences, name: String) = BuildConfig.HAS_EVENTS && p.getBoolean("notifEv_$name", true)
+    fun notifLead(p: android.content.SharedPreferences, min: Int) = p.getBoolean("notifLead_$min", true)
+    fun notifShards(p: android.content.SharedPreferences) = BuildConfig.HAS_SHARDS && p.getBoolean("notifShards", true)
 }
 
 object Palette {

@@ -207,6 +207,34 @@ class MainActivity : Activity() {
         })
         content.addView(look)
 
+        // ---- notificacoes com som
+        val notif = card()
+        notif.addView(tv("Notificações", 16f, Palette.TEXT, fonts.poppinsMedium))
+        notif.addView(tv("Tocam som e aparecem por cima do jogo, mesmo com o relógio escondido.", 13f, Palette.DIM, fonts.poppins).apply {
+            layoutParams = LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(6f) }
+        })
+        if (BuildConfig.HAS_EVENTS) {
+            for (ev in Events.list) {
+                notif.addView(toggle(ev.name, "Avisar antes do evento começar", Options.notifEvent(prefs, ev.name)) { v ->
+                    prefs.edit().putBoolean("notifEv_${ev.name}", v).apply()
+                    AlertScheduler.schedule(this)
+                })
+            }
+            for (lead in Alerts.LEADS) {
+                notif.addView(toggle("Aviso de $lead min", "$lead minutos antes de Geyser e Vovó", Options.notifLead(prefs, lead)) { v ->
+                    prefs.edit().putBoolean("notifLead_$lead", v).apply()
+                    AlertScheduler.schedule(this)
+                })
+            }
+        }
+        if (BuildConfig.HAS_SHARDS) notif.addView(toggle("Fragmento", "Avisa quando o fragmento cai",
+            Options.notifShards(prefs)) { v ->
+            prefs.edit().putBoolean("notifShards", v).apply()
+            AlertScheduler.schedule(this)
+        })
+        notif.addView(pillButton("Testar notificação", fonts, false) { Alerts.test(this) })
+        content.addView(notif)
+
         // ---- o que mostrar (juntos ou separados)
         val show = card()
         show.addView(tv("O que mostrar", 16f, Palette.TEXT, fonts.poppinsMedium))
@@ -268,6 +296,9 @@ class MainActivity : Activity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+
+        Alerts.ensureChannels(this)
+        AlertScheduler.schedule(this)
     }
 
     override fun onResume() {
